@@ -124,7 +124,7 @@ const dict = {
     'proj.famzine.title': 'Two-Knuckle Zine',
     'proj.famzine.quote': '"An attempt to deconstruct and reassemble the familiar genre of the family photo."',
     'proj.famzine.desc': 'I printed the original photos, boldly cropped them down to only the essential planes, and finished the piece with saddle-stitch binding. Stripped of its public record, this small book retains only a private gaze — becoming, at once, someone else\'s everyday life and a universal scene anyone can relate to. It\'s a visual record that reads by sense alone, without explanation.',
-    'proj.playground.title': 'Picture Book Playground',
+    'proj.playground.title': 'Zine Making Workshop',
     'proj.playground.quote': '"A small book of your own, blooming from your fingertips — no skill required."',
     'proj.playground.desc': 'I planned and led a participatory creative workshop series where anyone could set aside the pressure to draw well and casually weave their own story into a small handmade book. Under the motto "a time to play together" rather than "a class that teaches," each week explored a different binding and folding technique — mini zines, pop-up zines, infinity zines — guiding participants to translate their everyday emotions into visual language. Over two months of regular sessions plus an encore round in November, the series ran its full course and revealed the potential of a creative community built together, page by page.',
     'proj.coloringzine.title': 'Dogs & Birds Coloring Zine',
