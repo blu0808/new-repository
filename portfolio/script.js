@@ -882,7 +882,6 @@ if (projLightbox) {
   let plImages = [];
   let plCur = 0;
   let plBusy = false;
-  let plClearTimer = null;
   let plGen = 0; // 열고/닫을 때마다 증가 — 이전 세션에서 남은 페이드 타이머가 새 세션의 이미지를 덮어쓰지 못하게 막는 용도
 
   function plUpdateCounter() {
@@ -963,7 +962,7 @@ if (projLightbox) {
     plBusy = false;
     plImg.style.transition = '';
     plImg.style.opacity = '';
-    if (plClearTimer) { clearTimeout(plClearTimer); plClearTimer = null; }
+    plImg.classList.remove('img-error'); // 혹시 과거에 잘못 붙었더라도 열 때마다 방어적으로 제거
     plImages = imgs;
     plCur = idx;
 
@@ -990,8 +989,10 @@ if (projLightbox) {
     document.body.classList.remove('pl-open');
     plSpin(false);
     document.querySelectorAll('.proj-carousel.touched').forEach(c => c.classList.remove('touched'));
-    if (plClearTimer) clearTimeout(plClearTimer);
-    plClearTimer = setTimeout(() => { plImg.src = ''; plClearTimer = null; }, 300);
+    // 주의: 여기서 plImg.src를 ''로 비우면 안 됨 — 빈 src 할당은 브라우저가 로드 실패로
+    // 처리해서 전역 onerror 핸들러가 img-error 클래스를 붙이고, alt=""인 plImg는
+    // img.img-error[alt=""] { opacity:0 } 규칙에 걸려 이후 영구적으로 투명해짐
+    // (실제로 겪었던 "재오픈 시 사진 안 보임" 버그의 원인).
   }
 
   document.querySelectorAll('.proj-carousel').forEach(carousel => {
