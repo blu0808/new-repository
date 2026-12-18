@@ -960,6 +960,10 @@ if (projLightbox) {
     plUpdateCounter();
     projLightbox.classList.add('open');
     document.body.classList.add('pl-open');
+
+    // 캐러셀 2번째 사진부터는 loading="lazy"라 실제 다운로드가 안 된 상태일 수 있음.
+    // 화살표로 넘기는 순간에야 요청이 시작되면 그동안 딤드 화면만 보이므로, 열자마자 전부 미리 받아둠.
+    plImages.forEach(src => { const pre = new Image(); pre.src = src; });
   }
 
   function plClose() {
