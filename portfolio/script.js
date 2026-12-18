@@ -882,6 +882,7 @@ if (projLightbox) {
   let plCur = 0;
   let plBusy = false;
   let plClearTimer = null;
+  let plGen = 0; // 열고/닫을 때마다 증가 — 이전 세션에서 남은 페이드 타이머가 새 세션의 이미지를 덮어쓰지 못하게 막는 용도
 
   function plUpdateCounter() {
     if (plCounter) plCounter.textContent = plImages.length > 1 ? `${plCur + 1} / ${plImages.length}` : '';
@@ -892,6 +893,7 @@ if (projLightbox) {
     const next = (idx + plImages.length) % plImages.length;
     if (next === plCur && plImages.length > 1) return;
     const dir = idx >= plCur ? 1 : -1;
+    const myGen = plGen;
     plBusy = true;
     plCur = next;
     plUpdateCounter();
@@ -908,7 +910,7 @@ if (projLightbox) {
 
     let done = false;
     const doTransition = () => {
-      if (done) return;
+      if (done || myGen !== plGen) return;
       done = true;
 
       // 순차 페이드: 구 이미지 완전 소멸 후 신 이미지 등장 → 겹침 없어 흰선 완전 제거
@@ -916,15 +918,19 @@ if (projLightbox) {
       plImg.style.opacity = '0';
 
       setTimeout(() => {
+        if (myGen !== plGen) return;
         plImg.style.transition = 'none';
         plImg.src = plImages[next];
         void plImg.offsetWidth;
         requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (myGen !== plGen) return;
           plImg.style.transition = `opacity ${FADE}ms ${EASE}`;
           plImg.style.opacity = '1';
           setTimeout(() => {
-            plImg.style.transition = '';
-            plImg.style.opacity = '';
+            if (myGen === plGen) {
+              plImg.style.transition = '';
+              plImg.style.opacity = '';
+            }
             plBusy = false;
           }, FADE + 30);
         }));
@@ -943,6 +949,10 @@ if (projLightbox) {
   }
 
   function plOpen(imgs, idx) {
+    plGen++;
+    plBusy = false;
+    plImg.style.transition = '';
+    plImg.style.opacity = '';
     if (plClearTimer) { clearTimeout(plClearTimer); plClearTimer = null; }
     plImages = imgs;
     plCur = idx;
