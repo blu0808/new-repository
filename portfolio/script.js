@@ -881,6 +881,7 @@ if (projLightbox) {
   let plImages = [];
   let plCur = 0;
   let plBusy = false;
+  let plClearTimer = null;
 
   function plUpdateCounter() {
     if (plCounter) plCounter.textContent = plImages.length > 1 ? `${plCur + 1} / ${plImages.length}` : '';
@@ -942,6 +943,7 @@ if (projLightbox) {
   }
 
   function plOpen(imgs, idx) {
+    if (plClearTimer) { clearTimeout(plClearTimer); plClearTimer = null; }
     plImages = imgs;
     plCur = idx;
     plImg.src = plImages[idx];
@@ -954,7 +956,8 @@ if (projLightbox) {
     projLightbox.classList.remove('open');
     document.body.classList.remove('pl-open');
     document.querySelectorAll('.proj-carousel.touched').forEach(c => c.classList.remove('touched'));
-    setTimeout(() => { plImg.src = ''; }, 300);
+    if (plClearTimer) clearTimeout(plClearTimer);
+    plClearTimer = setTimeout(() => { plImg.src = ''; plClearTimer = null; }, 300);
   }
 
   document.querySelectorAll('.proj-carousel').forEach(carousel => {
