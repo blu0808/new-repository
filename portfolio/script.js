@@ -876,6 +876,7 @@ const plCloseBtn   = document.getElementById('plClose');
 const plPrevBtn    = document.getElementById('plPrev');
 const plNextBtn    = document.getElementById('plNext');
 const plCounter    = document.getElementById('plCounter');
+const plSpinner    = document.getElementById('plSpinner');
 
 if (projLightbox) {
   let plImages = [];
@@ -886,6 +887,11 @@ if (projLightbox) {
 
   function plUpdateCounter() {
     if (plCounter) plCounter.textContent = plImages.length > 1 ? `${plCur + 1} / ${plImages.length}` : '';
+  }
+
+  // 사진 로딩이 느릴 때 캄캄한 화면만 보이지 않도록 로딩 스피너 표시
+  function plSpin(show) {
+    if (plSpinner) plSpinner.classList.toggle('show', show);
   }
 
   function plShow(idx) {
@@ -905,6 +911,8 @@ if (projLightbox) {
       return;
     }
 
+    plSpin(true);
+
     const FADE = 260;
     const EASE = 'cubic-bezier(0.25,0.46,0.45,0.94)';
 
@@ -912,6 +920,7 @@ if (projLightbox) {
     const doTransition = () => {
       if (done || myGen !== plGen) return;
       done = true;
+      plSpin(false);
 
       // 순차 페이드: 구 이미지 완전 소멸 후 신 이미지 등장 → 겹침 없어 흰선 완전 제거
       plImg.style.transition = `opacity ${FADE}ms ${EASE}`;
@@ -950,13 +959,23 @@ if (projLightbox) {
 
   function plOpen(imgs, idx) {
     plGen++;
+    const myGen = plGen;
     plBusy = false;
     plImg.style.transition = '';
     plImg.style.opacity = '';
     if (plClearTimer) { clearTimeout(plClearTimer); plClearTimer = null; }
     plImages = imgs;
     plCur = idx;
+
+    plImg.onload = plImg.onerror = null;
     plImg.src = plImages[idx];
+    if (plImg.complete) {
+      plSpin(false);
+    } else {
+      plSpin(true);
+      plImg.onload = plImg.onerror = () => { if (myGen === plGen) plSpin(false); };
+    }
+
     plUpdateCounter();
     projLightbox.classList.add('open');
     document.body.classList.add('pl-open');
@@ -969,6 +988,7 @@ if (projLightbox) {
   function plClose() {
     projLightbox.classList.remove('open');
     document.body.classList.remove('pl-open');
+    plSpin(false);
     document.querySelectorAll('.proj-carousel.touched').forEach(c => c.classList.remove('touched'));
     if (plClearTimer) clearTimeout(plClearTimer);
     plClearTimer = setTimeout(() => { plImg.src = ''; plClearTimer = null; }, 300);
